@@ -1,0 +1,57 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Feedback - Kushiko_ Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <h1>Customer Feedback</h1>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Message</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in feedbacks %}
+        <tr>
+            <td>{{ item.id }}</td>
+            <td>{{ item.name }}</td>
+            <td style="max-width: 320px; word-wrap: break-word;">{{ item.message }}</td>
+            <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+                {% if item.approved %}
+                <span class="order-status status-paid">Approved</span>
+                {% else %}
+                <span class="order-status status-pending">Pending</span>
+                {% endif %}
+            </td>
+            <td>
+                <div class="action-buttons">
+                    {% if not item.approved %}
+                    <form method="POST" action="{{ url_for('approve_feedback', feedback_id=item.id) }}">
+                        <button type="submit" class="btn btn-primary">Approve</button>
+                    </form>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('unapprove_feedback', feedback_id=item.id) }}">
+                        <button type="submit" class="btn btn-secondary">Hide</button>
+                    </form>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('delete_feedback', feedback_id=item.id) }}" onsubmit="return confirm('Delete this feedback?');">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No feedback yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

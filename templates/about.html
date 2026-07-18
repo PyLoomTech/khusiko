@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site.about_page_title }} - {{ site.brand_name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="section-inner">
+        <p class="brand-mark brand-mark--page">{{ site.brand_name }}</p>
+        <h1>{{ site.about_page_title }}</h1>
+        <p class="section-lead">{{ site.about_page_lead }}</p>
+    </div>
+</section>
+
+<section class="section about-intro">
+    <div class="section-inner about-intro__grid">
+        <div class="prose">
+            <h2>{{ site.about_story_title }}</h2>
+            {% for paragraph in site.about_story_text|paragraphs %}
+            <p>{{ paragraph }}</p>
+            {% endfor %}
+        </div>
+        <div class="about-photo" style="background-image: url('{{ media_src(site.about_story_image) }}');" role="img" aria-label="{{ site.about_story_title }}"></div>
+    </div>
+</section>
+
+{% if products %}
+<section class="section">
+    <div class="section-inner">
+        <h2 class="about-gallery-title">{{ site.gallery_title }}</h2>
+        <p class="section-lead">{{ site.gallery_lead }}</p>
+        <div class="about-gallery">
+            {% for product in products %}
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="about-gallery__item">
+                <img src="{{ product_image_src(product) }}" alt="{{ product.name }}">
+                <span>{{ product.name }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section about-belief">
+    <div class="section-inner about-intro__grid about-intro__grid--reverse">
+        <div class="about-photo" style="background-image: url('{{ media_src(site.about_mission_image) }}');" role="img" aria-label="{{ site.about_mission_title }}"></div>
+        <div class="prose">
+            <h2>{{ site.about_mission_title }}</h2>
+            {% for paragraph in site.about_mission_text|paragraphs %}
+            <p>{{ paragraph }}</p>
+            {% endfor %}
+            <a href="{{ url_for('products') }}" class="btn btn-primary">Browse products</a>
+        </div>
+    </div>
+</section>
+
+{% if site.author_story_text %}
+<section class="section about-author">
+    <div class="section-inner about-intro__grid">
+        <div class="prose">
+            <h2>{{ site.author_story_title or 'Author story' }}</h2>
+            {% if site.author_story_name %}
+            <p class="author-name">{{ site.author_story_name }}</p>
+            {% endif %}
+            {% for paragraph in site.author_story_text|paragraphs %}
+            <p>{{ paragraph }}</p>
+            {% endfor %}
+        </div>
+        {% if site.author_story_image %}
+        <div class="about-photo" style="background-image: url('{{ media_src(site.author_story_image) }}');" role="img" aria-label="{{ site.author_story_name or site.author_story_title }}"></div>
+        {% else %}
+        <div class="about-photo about-photo--story" role="img" aria-label="Author story"></div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<section class="section feedback-form-section" id="send-feedback">
+    <div class="section-inner feedback-form-wrap">
+        <h2>Send feedback</h2>
+        <p class="section-lead">Share your experience. It will appear on the home page after admin approval.</p>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form method="POST" action="{{ url_for('submit_feedback') }}" class="feedback-form">
+            <div class="form-group">
+                <label for="feedback-name">Your name</label>
+                <input id="feedback-name" type="text" name="name" required maxlength="120">
+            </div>
+            <div class="form-group">
+                <label for="feedback-message">Your feedback</label>
+                <textarea id="feedback-message" name="message" rows="4" required maxlength="800"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit feedback</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

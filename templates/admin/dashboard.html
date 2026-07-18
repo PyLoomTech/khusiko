@@ -1,0 +1,106 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Analytics - Kushiko_ Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <div>
+        <h1>Analytics</h1>
+        <p class="section-lead">Overview of store performance and activity.</p>
+    </div>
+</div>
+
+<div class="analytics-grid">
+    <div class="analytics-card">
+        <span class="analytics-card__label">Products</span>
+        <strong class="analytics-card__value">{{ stats.products }}</strong>
+    </div>
+    <div class="analytics-card">
+        <span class="analytics-card__label">Orders</span>
+        <strong class="analytics-card__value">{{ stats.orders }}</strong>
+    </div>
+    <div class="analytics-card">
+        <span class="analytics-card__label">Revenue (paid+)</span>
+        <strong class="analytics-card__value">{{ site.currency_symbol if site else 'NRS ' }}{{ "%.2f"|format(stats.revenue) }}</strong>
+    </div>
+    <div class="analytics-card">
+        <span class="analytics-card__label">Pending feedback</span>
+        <strong class="analytics-card__value">{{ stats.pending_feedback }}</strong>
+    </div>
+    <div class="analytics-card">
+        <span class="analytics-card__label">Low stock items</span>
+        <strong class="analytics-card__value">{{ stats.low_stock }}</strong>
+    </div>
+    <div class="analytics-card">
+        <span class="analytics-card__label">Delivered orders</span>
+        <strong class="analytics-card__value">{{ stats.delivered }}</strong>
+    </div>
+</div>
+
+<div class="analytics-panels">
+    <div class="admin-section">
+        <h2>Order status</h2>
+        <div class="status-bars">
+            {% for status, count in status_counts.items() %}
+            <div class="status-bar-row">
+                <span>{{ status }}</span>
+                <strong>{{ count }}</strong>
+            </div>
+            {% else %}
+            <p class="empty-note">No orders yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>Recent orders</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ site.currency_symbol if site else 'NRS ' }}{{ "%.2f"|format(order.total_amount) }}</td>
+                    <td><span class="order-status status-{{ order.status.lower().replace(' ', '-') }}">{{ order.status }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No orders yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <a href="{{ url_for('admin_orders') }}" class="text-link" style="display:inline-block;margin-top:1rem;">View all orders</a>
+    </div>
+</div>
+
+{% if low_stock_products %}
+<div class="admin-section">
+    <h2>Low stock alert</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Stock</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in low_stock_products %}
+            <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.stock }}</td>
+                <td><a href="{{ url_for('edit_product', product_id=product.id) }}" class="btn btn-secondary">Update</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - {{ site.brand_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+<div class="section-inner">
+<h1 style="color: #d63384; margin-bottom: 2rem;">Checkout</h1>
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-error">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="checkout-grid">
+    <div>
+        <h2 style="color: #d63384; margin-bottom: 1.5rem;">Your Details</h2>
+        <form method="POST" id="checkout-form">
+            <input type="hidden" name="payment_amount" id="payment-amount-input" value="0">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name" required>
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" name="phone" required>
+            </div>
+            <div class="form-group">
+                <label>Location/Address</label>
+                <textarea name="location" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="proceed-payment-btn">
+                Proceed to payment of {{ site.currency_symbol or 'NRS ' }}<span id="proceed-amount">0.00</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="cart-summary">
+        <h2 style="color: #d63384; margin-bottom: 1.5rem;">Order Summary</h2>
+        <div id="checkout-items"></div>
+        <hr style="margin: 1.5rem 0; border-color: #ffd1dc;">
+        <div class="cart-total">Exact amount to pay: {{ site.currency_symbol or 'NRS ' }}<span id="checkout-total">0.00</span></div>
+    </div>
+</div>
+</div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const cart = JSON.parse(localStorage.getItem('kushiko_cart')) || [];
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const totalText = total.toFixed(2);
+    const amountInput = document.getElementById('payment-amount-input');
+    const proceedAmount = document.getElementById('proceed-amount');
+    if (amountInput) amountInput.value = totalText;
+    if (proceedAmount) proceedAmount.textContent = totalText;
+});
+</script>
+{% endblock %}

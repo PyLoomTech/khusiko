@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Orders - Kushiko_ Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <h1>Orders</h1>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Location</th>
+            <th>Total</th>
+            <th>Payment</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr>
+            <td>#{{ order.id }}</td>
+            <td>{{ order.customer_name }}</td>
+            <td>{{ order.customer_phone }}</td>
+            <td style="max-width: 200px; word-wrap: break-word;">{{ order.customer_location }}</td>
+            <td>{{ site.currency_symbol if site else 'NRS ' }}{{ "%.2f"|format(order.total_amount) }}</td>
+            <td>{{ order.payment_method or '—' }}</td>
+            <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+                <span class="order-status status-{{ order.status.lower().replace(' ', '-') }}">{{ order.status }}</span>
+            </td>
+            <td>
+                <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}" style="display: flex; gap: 0.5rem;">
+                    <select name="status" style="padding: 0.5rem; border-radius: 5px; border: 1px solid #ffd1dc;">
+                        <option value="Pending Payment" {% if order.status == 'Pending Payment' %}selected{% endif %}>Pending Payment</option>
+                        <option value="Paid" {% if order.status == 'Paid' %}selected{% endif %}>Paid</option>
+                        <option value="Processing" {% if order.status == 'Processing' %}selected{% endif %}>Processing</option>
+                        <option value="Shipped" {% if order.status == 'Shipped' %}selected{% endif %}>Shipped</option>
+                        <option value="Delivered" {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9">No orders yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

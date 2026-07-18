@@ -1,0 +1,134 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Payments - Kushiko_ Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <div>
+        <h1>Payments</h1>
+        <p class="section-lead">
+            Set your eSewa number and bank account. For every order, the site generates a QR
+            that includes the <strong>exact amount</strong> to pay. When a customer scans it,
+            the amount and payment details appear.
+        </p>
+    </div>
+</div>
+
+<form method="POST" enctype="multipart/form-data" class="content-form">
+    <div class="admin-section">
+        <h2>How it works</h2>
+        <ol class="payment-steps" style="margin:0;">
+            <li>Customer checks out with a cart total (example NRS 100.00)</li>
+            <li>We generate an eSewa or bank QR for that exact amount</li>
+            <li>Scanning the QR shows where to pay + the amount</li>
+            <li>Customer pays, then confirms — order appears in Orders</li>
+        </ol>
+        <div class="content-image-grid" style="margin-top: 1.25rem;">
+            <div class="content-image-field">
+                <h3>Sample eSewa QR (NRS 100.00)</h3>
+                <img src="{{ sample_esewa_qr }}" alt="Sample eSewa QR" class="content-preview" style="max-width: 220px; height: auto;">
+            </div>
+            <div class="content-image-field">
+                <h3>Sample bank QR (NRS 100.00)</h3>
+                <img src="{{ sample_bank_qr }}" alt="Sample bank QR" class="content-preview" style="max-width: 220px; height: auto;">
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>eSewa</h2>
+        <div class="form-group">
+            <label>eSewa / mobile number (used in generated QR)</label>
+            <input type="text" name="esewa_id" value="{{ settings.esewa_id or '9848583779' }}" required>
+        </div>
+        <div class="content-image-field">
+            <h3>Optional: your eSewa profile QR image</h3>
+            <p class="field-hint">Upload if you also want to show your official eSewa QR on the payment page.</p>
+            {% if settings.esewa_qr_image %}
+            <img src="{{ media_src(settings.esewa_qr_image) }}" alt="eSewa QR" class="content-preview">
+            {% endif %}
+            <div class="form-group">
+                <label>eSewa QR image URL</label>
+                <input type="url" name="esewa_qr_url" value="{% if settings.esewa_qr_image and settings.esewa_qr_image.startswith('http') %}{{ settings.esewa_qr_image }}{% endif %}">
+            </div>
+            <div class="form-group">
+                <label>Or upload eSewa QR</label>
+                <input type="file" name="esewa_qr_file" accept="image/png,image/jpeg,image/jpg,image/gif">
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>Bank</h2>
+        <div class="form-group">
+            <label>Bank name</label>
+            <input type="text" name="bank_name" value="{{ settings.bank_name or 'Everest Bank Ltd.' }}">
+        </div>
+        <div class="form-group">
+            <label>Account holder name</label>
+            <input type="text" name="bank_account_name" value="{{ settings.bank_account_name or 'Pratistha Aryal' }}">
+        </div>
+        <div class="form-group">
+            <label>Account number</label>
+            <input type="text" name="bank_account_number" value="{{ settings.bank_account_number or '09600516200073' }}">
+        </div>
+        <div class="content-image-field">
+            <h3>Optional: your bank QR image</h3>
+            <p class="field-hint">Upload if you also want to show your official bank QR on the payment page.</p>
+            {% if settings.bank_qr_image %}
+            <img src="{{ media_src(settings.bank_qr_image) }}" alt="Bank QR" class="content-preview">
+            {% endif %}
+            <div class="form-group">
+                <label>Bank QR image URL</label>
+                <input type="url" name="bank_qr_url" value="{% if settings.bank_qr_image and settings.bank_qr_image.startswith('http') %}{{ settings.bank_qr_image }}{% endif %}">
+            </div>
+            <div class="form-group">
+                <label>Or upload bank QR</label>
+                <input type="file" name="bank_qr_file" accept="image/png,image/jpeg,image/jpg,image/gif">
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>Author notification email</h2>
+        <div class="form-group">
+            <label>Author email (new order alerts)</label>
+            <input type="email" name="author_email" value="{{ settings.author_email or '' }}" placeholder="you@email.com">
+        </div>
+        <div class="form-group">
+            <label>Currency symbol</label>
+            <input type="text" name="currency_symbol" value="{{ settings.currency_symbol or 'NRS ' }}" maxlength="10">
+        </div>
+        <div class="form-group">
+            <label>Note shown to customers</label>
+            <textarea name="payment_note" rows="3">{{ settings.payment_note or '' }}</textarea>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>Email SMTP</h2>
+        <p class="field-hint" style="margin-bottom: 1rem;">Needed so order alerts reach the author email. For Gmail, use an App Password.</p>
+        <div class="form-group">
+            <label>SMTP host</label>
+            <input type="text" name="smtp_host" value="{{ settings.smtp_host or 'smtp.gmail.com' }}">
+        </div>
+        <div class="form-group">
+            <label>SMTP port</label>
+            <input type="number" name="smtp_port" value="{{ settings.smtp_port or 587 }}">
+        </div>
+        <div class="form-group">
+            <label>SMTP username</label>
+            <input type="text" name="smtp_username" value="{{ settings.smtp_username or '' }}">
+        </div>
+        <div class="form-group">
+            <label>SMTP password {% if settings.smtp_password %}(leave blank to keep current){% endif %}</label>
+            <input type="password" name="smtp_password" value="" autocomplete="new-password">
+        </div>
+        <div class="form-group">
+            <label><input type="checkbox" name="smtp_use_tls" {% if settings.smtp_use_tls %}checked{% endif %}> Use TLS</label>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save payment settings</button>
+</form>
+{% endblock %}

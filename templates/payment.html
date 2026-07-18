@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Payment - {{ site.brand_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="section-inner payment-wrap">
+        <h1 class="payment-title">Pay exact amount</h1>
+        <p class="section-lead">Scan the QR below. It shows the exact amount you must pay and where to send it.</p>
+
+        <div class="payment-amount">
+            <span>Exact amount to pay</span>
+            <strong>{{ site.currency_symbol or 'NRS ' }}{{ payment_amount_text }}</strong>
+        </div>
+
+        <div class="payment-tabs">
+            <button type="button" class="payment-tab active" data-method="eSewa">eSewa</button>
+            <button type="button" class="payment-tab" data-method="Bank">Bank</button>
+        </div>
+
+        <div class="payment-panel" id="panel-eSewa">
+            <img src="{{ esewa_qr_url }}" alt="eSewa payment QR with amount {{ payment_amount_text }}" class="payment-qr">
+            <div class="bank-details">
+                <p><strong>eSewa number:</strong> {{ site.esewa_id or '9848583779' }}</p>
+                <p><strong>Amount that appears on scan:</strong> {{ site.currency_symbol or 'NRS ' }}{{ payment_amount_text }}</p>
+            </div>
+            {% if site.esewa_qr_image %}
+            <div class="official-qr-box">
+                <p class="field-hint">Official eSewa QR (enter the amount above after scanning)</p>
+                <img src="{{ media_src(site.esewa_qr_image) }}" alt="Official eSewa QR" class="payment-qr payment-qr--official">
+            </div>
+            {% endif %}
+            <p class="payment-hint">Scan the amount QR, then send <strong>{{ site.currency_symbol or 'NRS ' }}{{ payment_amount_text }}</strong> on eSewa to <strong>{{ site.esewa_id or '9848583779' }}</strong>.</p>
+        </div>
+
+        <div class="payment-panel" id="panel-Bank" hidden>
+            <img src="{{ bank_qr_url }}" alt="Bank payment QR with amount {{ payment_amount_text }}" class="payment-qr">
+            <div class="bank-details">
+                <p><strong>Bank:</strong> {{ site.bank_name or 'Everest Bank Ltd.' }}</p>
+                <p><strong>Account holder:</strong> {{ site.bank_account_name or 'Pratistha Aryal' }}</p>
+                <p><strong>Account number:</strong> {{ site.bank_account_number or '09600516200073' }}</p>
+                <p><strong>Amount that appears on scan:</strong> {{ site.currency_symbol or 'NRS ' }}{{ payment_amount_text }}</p>
+            </div>
+            {% if site.bank_qr_image %}
+            <div class="official-qr-box">
+                <p class="field-hint">Official bank QR (enter the amount above after scanning)</p>
+                <img src="{{ media_src(site.bank_qr_image) }}" alt="Official bank QR" class="payment-qr payment-qr--official">
+            </div>
+            {% endif %}
+            <p class="payment-hint">Scan the amount QR, then transfer <strong>{{ site.currency_symbol or 'NRS ' }}{{ payment_amount_text }}</strong> to this bank account.</p>
+        </div>
+
+        <button id="confirm-payment-btn" class="btn btn-primary payment-confirm-btn">
+            I paid {{ site.currency_symbol or 'NRS ' }}{{ payment_amount_text }} — place order
+        </button>
+        <p id="payment-status" class="payment-status" hidden></p>
+    </div>
+</section>
+
+<script>
+    const cart = JSON.parse(localStorage.getItem('kushiko_cart')) || [];
+    const expectedAmount = {{ payment_amount }};
+    let paymentMethod = 'eSewa';
+
+    document.querySelectorAll('.payment-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            paymentMethod = tab.dataset.method;
+            document.querySelectorAll('.payment-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById('panel-eSewa').hidden = paymentMethod !== 'eSewa';
+            document.getElementById('panel-Bank').hidden = paymentMethod !== 'Bank';
+        });
+    });
+
+    document.getElementById('confirm-payment-btn').addEventListener('click', () => {
+        if (!cart.length) {
+            alert('Your cart is empty.');
+            window.location.href = '/cart';
+            return;
+        }
+        const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        if (Math.abs(cartTotal - expectedAmount) > 0.01) {
+            alert('Cart total changed. Please go back to checkout.');
+            window.location.href = '/checkout';
+            return;
+        }
+
+        const btn = document.getElementById('confirm-payment-btn');
+        const status = document.getElementById('payment-status');
+        btn.disabled = true;
+        btn.textContent = 'Placing order...';
+        status.hidden = true;
+
+        fetch('/place-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cart, payment_method: paymentMethod })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                localStorage.removeItem('kushiko_cart');
+                window.location.href = `/confirm-payment/${data.order_id}`;
+            } else {
+                btn.disabled = false;
+                btn.textContent = 'I paid {{ site.currency_symbol or "NRS " }}{{ payment_amount_text }} — place order';
+                status.hidden = false;
+                status.textContent = data.error || 'Could not place order.';
+            }
+        })
+        .catch(() => {
+            btn.disabled = false;
+            btn.textContent = 'I paid {{ site.currency_symbol or "NRS " }}{{ payment_amount_text }} — place order';
+            status.hidden = false;
+            status.textContent = 'Error processing payment confirmation.';
+        });
+    });
+</script>
+{% endblock %}

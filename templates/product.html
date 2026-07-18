@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Kushiko_{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="section-inner">
+        <a href="{{ url_for('products') }}" class="btn btn-secondary" style="margin-bottom: 2rem;">&larr; Back to Products</a>
+
+        <div class="product-detail-container">
+            {% if product.image_filename.startswith('http') %}
+                <img src="{{ product.image_filename }}" alt="{{ product.name }}" class="product-detail-image">
+            {% else %}
+                <img src="{{ url_for('uploaded_file', filename=product.image_filename) }}" alt="{{ product.name }}" class="product-detail-image">
+            {% endif %}
+            <div class="product-detail-info">
+                <h1>{{ product.name }}</h1>
+                <p class="product-detail-price">{{ site.currency_symbol or 'NRS ' }}{{ "%.2f"|format(product.price) }}</p>
+                <p class="product-detail-description">{{ product.description }}</p>
+                <p style="margin-bottom: 1rem;"><strong>Category:</strong> {{ product.category }}</p>
+                <p style="margin-bottom: 2rem;"><strong>Stock:</strong> {{ product.stock }} available</p>
+                {% if product.stock > 0 %}
+                {% if product.image_filename.startswith('http') %}
+                <button class="btn btn-primary" onclick="addToCart({{ product.id }}, '{{ product.name|replace("'", "\\'") }}', {{ product.price }}, '{{ product.image_filename }}')">Add to Cart</button>
+                {% else %}
+                <button class="btn btn-primary" onclick="addToCart({{ product.id }}, '{{ product.name|replace("'", "\\'") }}', {{ product.price }}, '{{ url_for('uploaded_file', filename=product.image_filename) }}')">Add to Cart</button>
+                {% endif %}
+                {% else %}
+                <button class="btn btn-secondary" disabled>Out of Stock</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

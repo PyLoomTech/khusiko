@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site.brand_name }} - Handmade Crochet Gifts{% endblock %}
+
+{% block content %}
+<section class="hero-bleed">
+    <div class="hero-bleed__media" style="background-image: url('{{ media_src(site.hero_image) }}');" aria-hidden="true"></div>
+    <div class="hero-bleed__veil"></div>
+    <div class="hero-bleed__content">
+        <p class="brand-mark">{{ site.brand_name }}</p>
+        <h1>{{ site.hero_headline }}</h1>
+        <p class="hero-lead">{{ site.hero_lead }}</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('products') }}" class="btn btn-primary">Shop products</a>
+            <a href="{{ url_for('about') }}" class="btn btn-ghost">Our story</a>
+        </div>
+    </div>
+</section>
+
+<section class="section about-snippet">
+    <div class="section-inner about-snippet__grid">
+        <div class="about-snippet__copy">
+            <h2>{{ site.home_about_title }}</h2>
+            <p>{{ site.home_about_text }}</p>
+            <a href="{{ url_for('about') }}" class="text-link">More about {{ site.brand_name }}</a>
+        </div>
+        <div class="product-collage" aria-label="Our handmade products">
+            {% for image in collage_images %}
+            <div class="product-collage__item">
+                <img src="{{ image }}" alt="Handmade crochet piece">
+            </div>
+            {% else %}
+            <div class="product-collage__item product-collage__item--empty"></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if featured_products %}
+<section class="section featured-section">
+    <div class="section-inner">
+        <div class="featured-header">
+            <div>
+                <h2>{{ site.featured_title }}</h2>
+                <p class="section-lead">{{ site.featured_lead }}</p>
+            </div>
+            <a href="{{ url_for('products') }}" class="text-link">View all products</a>
+        </div>
+        <div class="products-grid">
+            {% for product in featured_products %}
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-card">
+                <img src="{{ product_image_src(product) }}" alt="{{ product.name }}" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-price">{{ site.currency_symbol or 'NRS ' }}{{ "%.2f"|format(product.price) }}</p>
+                    <span class="btn btn-primary">View details</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section feedback-section">
+    <div class="section-inner">
+        <div class="featured-header">
+            <div>
+                <h2>{{ site.feedback_title }}</h2>
+                <p class="section-lead">{{ site.feedback_lead }}</p>
+            </div>
+            <a href="{{ url_for('about') }}#send-feedback" class="btn btn-primary">Send feedback</a>
+        </div>
+        {% if approved_feedback %}
+        <div class="feedback-row">
+            {% for item in approved_feedback %}
+            <figure class="feedback-item">
+                <blockquote>“{{ item.message }}”</blockquote>
+                <figcaption>{{ item.name }}</figcaption>
+            </figure>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-note">No approved feedback yet. Share yours from the About page.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin - Kushiko_{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <a href="{{ url_for('admin_dashboard') }}" class="admin-sidebar__brand">{{ site.brand_name if site else 'Kushiko_' }}</a>
+            <p class="admin-sidebar__label">Admin panel</p>
+            <nav class="admin-sidebar__nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Analytics</a>
+                <a href="{{ url_for('admin_products') }}" class="{% if request.endpoint in ['admin_products', 'add_product', 'edit_product'] %}active{% endif %}">Products</a>
+                <a href="{{ url_for('admin_orders') }}" class="{% if request.endpoint == 'admin_orders' %}active{% endif %}">Orders</a>
+                <a href="{{ url_for('admin_feedback') }}" class="{% if request.endpoint == 'admin_feedback' %}active{% endif %}">Feedback</a>
+                <a href="{{ url_for('admin_payments') }}" class="{% if request.endpoint == 'admin_payments' %}active{% endif %}">Payments</a>
+                <a href="{{ url_for('admin_content') }}" class="{% if request.endpoint == 'admin_content' %}active{% endif %}">Site Content</a>
+                <a href="{{ url_for('home') }}" target="_blank" rel="noopener">View Store</a>
+                <a href="{{ url_for('admin_logout') }}" class="admin-sidebar__logout">Logout</a>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-container">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-success">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                {% block admin_content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>

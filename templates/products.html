@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Products - {{ site.brand_name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="section-inner">
+        <p class="brand-mark brand-mark--page">{{ site.brand_name }}</p>
+        <h1>Products</h1>
+        <p class="section-lead">Handmade crochet pieces ready to gift or keep.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-inner">
+        <div class="products-grid">
+            {% for product in products %}
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-card">
+                {% if product.image_filename.startswith('http') %}
+                    <img src="{{ product.image_filename }}" alt="{{ product.name }}" class="product-image">
+                {% else %}
+                    <img src="{{ url_for('uploaded_file', filename=product.image_filename) }}" alt="{{ product.name }}" class="product-image">
+                {% endif %}
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-price">{{ site.currency_symbol or 'NRS ' }}{{ "%.2f"|format(product.price) }}</p>
+                    <span class="btn btn-primary">View details</span>
+                </div>
+            </a>
+            {% else %}
+            <p class="empty-note">No products yet. Check back soon.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

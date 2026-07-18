@@ -1,0 +1,210 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Site Content - Kushiko_ Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <h1>Site Content</h1>
+    <a href="{{ url_for('home') }}" class="btn btn-secondary" target="_blank">Preview store</a>
+</div>
+
+<p class="section-lead" style="margin-bottom: 2rem;">
+    Edit hero, about, and other storefront text and images. Leave image URL blank and upload a file to replace a picture.
+    Use a blank line between paragraphs in longer text fields.
+</p>
+
+<form method="POST" enctype="multipart/form-data" class="content-form">
+    <div class="admin-section">
+        <h2>Brand</h2>
+        <div class="form-group">
+            <label>Brand name</label>
+            <input type="text" name="brand_name" value="{{ settings.brand_name }}" required>
+        </div>
+        <div class="form-group">
+            <label>Footer text</label>
+            <input type="text" name="footer_text" value="{{ settings.footer_text }}">
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>Home — Hero</h2>
+        <div class="form-group">
+            <label>Headline</label>
+            <input type="text" name="hero_headline" value="{{ settings.hero_headline }}" required>
+        </div>
+        <div class="form-group">
+            <label>Supporting sentence</label>
+            <input type="text" name="hero_lead" value="{{ settings.hero_lead }}" required>
+        </div>
+        <div class="content-image-field">
+            {% if settings.hero_image %}
+            <img src="{{ media_src(settings.hero_image) }}" alt="Hero preview" class="content-preview">
+            {% endif %}
+            <div class="form-group">
+                <label>Hero image URL</label>
+                <input type="url" name="hero_image_url" value="{% if settings.hero_image and settings.hero_image.startswith('http') %}{{ settings.hero_image }}{% endif %}" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label>Or upload hero image</label>
+                <input type="file" name="hero_image_file" accept="image/png,image/jpeg,image/jpg,image/gif">
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>Home — About section</h2>
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" name="home_about_title" value="{{ settings.home_about_title }}">
+        </div>
+        <div class="form-group">
+            <label>Text</label>
+            <textarea name="home_about_text" rows="5">{{ settings.home_about_text }}</textarea>
+        </div>
+        <div class="content-image-grid">
+            <div class="content-image-field">
+                <h3>Left / first image</h3>
+                {% if settings.home_about_image_1 %}
+                <img src="{{ media_src(settings.home_about_image_1) }}" alt="About image 1" class="content-preview">
+                {% endif %}
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" name="home_about_image_1_url" value="{% if settings.home_about_image_1 and settings.home_about_image_1.startswith('http') %}{{ settings.home_about_image_1 }}{% endif %}">
+                </div>
+                <div class="form-group">
+                    <label>Or upload</label>
+                    <input type="file" name="home_about_image_1_file" accept="image/png,image/jpeg,image/jpg,image/gif">
+                </div>
+                <p class="field-hint">Leave empty to keep using the rose product image.</p>
+            </div>
+            <div class="content-image-field">
+                <h3>Right / second image</h3>
+                {% if settings.home_about_image_2 %}
+                <img src="{{ media_src(settings.home_about_image_2) }}" alt="About image 2" class="content-preview">
+                {% endif %}
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" name="home_about_image_2_url" value="{% if settings.home_about_image_2 and settings.home_about_image_2.startswith('http') %}{{ settings.home_about_image_2 }}{% endif %}">
+                </div>
+                <div class="form-group">
+                    <label>Or upload</label>
+                    <input type="file" name="home_about_image_2_file" accept="image/png,image/jpeg,image/jpg,image/gif">
+                </div>
+                <p class="field-hint">Leave empty to keep using the teddy bear product image.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>Home — Featured &amp; feedback labels</h2>
+        <div class="form-group">
+            <label>Featured title</label>
+            <input type="text" name="featured_title" value="{{ settings.featured_title }}">
+        </div>
+        <div class="form-group">
+            <label>Featured lead</label>
+            <input type="text" name="featured_lead" value="{{ settings.featured_lead }}">
+        </div>
+        <div class="form-group">
+            <label>Feedback title</label>
+            <input type="text" name="feedback_title" value="{{ settings.feedback_title }}">
+        </div>
+        <div class="form-group">
+            <label>Feedback lead</label>
+            <input type="text" name="feedback_lead" value="{{ settings.feedback_lead }}">
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>About Us page</h2>
+        <div class="form-group">
+            <label>Page title</label>
+            <input type="text" name="about_page_title" value="{{ settings.about_page_title }}">
+        </div>
+        <div class="form-group">
+            <label>Page lead</label>
+            <input type="text" name="about_page_lead" value="{{ settings.about_page_lead }}">
+        </div>
+        <div class="form-group">
+            <label>Story title</label>
+            <input type="text" name="about_story_title" value="{{ settings.about_story_title }}">
+        </div>
+        <div class="form-group">
+            <label>Story text (blank line = new paragraph)</label>
+            <textarea name="about_story_text" rows="10">{{ settings.about_story_text }}</textarea>
+        </div>
+        <div class="content-image-field">
+            {% if settings.about_story_image %}
+            <img src="{{ media_src(settings.about_story_image) }}" alt="Story preview" class="content-preview">
+            {% endif %}
+            <div class="form-group">
+                <label>Story image URL</label>
+                <input type="url" name="about_story_image_url" value="{% if settings.about_story_image and settings.about_story_image.startswith('http') %}{{ settings.about_story_image }}{% endif %}">
+            </div>
+            <div class="form-group">
+                <label>Or upload story image</label>
+                <input type="file" name="about_story_image_file" accept="image/png,image/jpeg,image/jpg,image/gif">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Mission title</label>
+            <input type="text" name="about_mission_title" value="{{ settings.about_mission_title }}">
+        </div>
+        <div class="form-group">
+            <label>Mission text (blank line = new paragraph)</label>
+            <textarea name="about_mission_text" rows="6">{{ settings.about_mission_text }}</textarea>
+        </div>
+        <div class="content-image-field">
+            {% if settings.about_mission_image %}
+            <img src="{{ media_src(settings.about_mission_image) }}" alt="Mission preview" class="content-preview">
+            {% endif %}
+            <div class="form-group">
+                <label>Mission image URL</label>
+                <input type="url" name="about_mission_image_url" value="{% if settings.about_mission_image and settings.about_mission_image.startswith('http') %}{{ settings.about_mission_image }}{% endif %}">
+            </div>
+            <div class="form-group">
+                <label>Or upload mission image</label>
+                <input type="file" name="about_mission_image_file" accept="image/png,image/jpeg,image/jpg,image/gif">
+            </div>
+        </div>
+
+        <h3 class="content-subheading">Author story</h3>
+        <div class="form-group">
+            <label>Author story title</label>
+            <input type="text" name="author_story_title" value="{{ settings.author_story_title or 'Author story' }}">
+        </div>
+        <div class="form-group">
+            <label>Author name</label>
+            <input type="text" name="author_story_name" value="{{ settings.author_story_name or '' }}">
+        </div>
+        <div class="form-group">
+            <label>Author story text (blank line = new paragraph)</label>
+            <textarea name="author_story_text" rows="8">{{ settings.author_story_text or '' }}</textarea>
+        </div>
+        <div class="content-image-field">
+            {% if settings.author_story_image %}
+            <img src="{{ media_src(settings.author_story_image) }}" alt="Author preview" class="content-preview">
+            {% endif %}
+            <div class="form-group">
+                <label>Author image URL</label>
+                <input type="url" name="author_story_image_url" value="{% if settings.author_story_image and settings.author_story_image.startswith('http') %}{{ settings.author_story_image }}{% endif %}">
+            </div>
+            <div class="form-group">
+                <label>Or upload author image</label>
+                <input type="file" name="author_story_image_file" accept="image/png,image/jpeg,image/jpg,image/gif">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Gallery title</label>
+            <input type="text" name="gallery_title" value="{{ settings.gallery_title }}">
+        </div>
+        <div class="form-group">
+            <label>Gallery lead</label>
+            <input type="text" name="gallery_lead" value="{{ settings.gallery_lead }}">
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save site content</button>
+</form>
+{% endblock %}
